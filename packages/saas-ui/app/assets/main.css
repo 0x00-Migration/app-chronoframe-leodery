@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import './tokens.css';
+@import './scrollbars.css';
+@import './primitives.css' layer(components);
+@import './shell.css';
+@import './identity.css';
+
+@source '../components';
+@source '../../../../apps/cloud/app';
+@source '../../../../apps/admin/app';
+@source '../../../console/app';
+@source '../../../gallery/app';
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+}

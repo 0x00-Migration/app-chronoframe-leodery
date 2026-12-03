@@ -1,0 +1,247 @@
+.cf-root *,
+.cf-error * {
+  box-sizing: border-box;
+}
+.cf-root :is(h1, h2, h3, p),
+.cf-error :is(h1, h2, p) {
+  margin: 0;
+}
+.cf-root a:not([data-slot]),
+.cf-error a:not([data-slot]) {
+  text-decoration: none;
+}
+.cf-root a:not([data-slot]):focus-visible,
+.cf-error a:not([data-slot]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+.cf-root button,
+.cf-root a:not([data-slot]),
+.cf-error a:not([data-slot]) {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Component visuals come from Nuxt UI; Cf classes are layout hooks only. */
+.cf-input {
+  width: 100%;
+}
+.cf-spin {
+  animation: cf-spin 1s linear infinite;
+}
+.cf-select {
+  width: 100%;
+  cursor: pointer;
+}
+.cf-data-table {
+  --cf-table-hover: color-mix(in srgb, var(--muted) 50%, var(--card));
+  overflow-x: auto;
+}
+.cf-table {
+  width: 100%;
+  color: var(--foreground);
+}
+.cf-table td > .cf-button + .cf-button {
+  margin-inline-start: 6px;
+}
+.cf-stat-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 16px;
+}
+.cf-stat-card strong {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+.cf-stat-label {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.cf-stat-card a {
+  font-size: 12px;
+}
+.cf-stat-card .cf-progress {
+  margin-top: 2px;
+}
+.cf-button-soft {
+  border-color: transparent;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.cf-button-soft:hover {
+  border-color: var(--border);
+}
+.cf-progress.is-over .cf-progress-indicator {
+  background: var(--destructive);
+}
+.cf-stat-card .cf-text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@keyframes cf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes cf-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.cf-button svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+.cf-usage-meter {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  padding: 8px 22px;
+}
+.cf-usage-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+.cf-usage-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cf-usage-limit {
+  color: var(--muted-foreground);
+}
+.cf-usage-meter .cf-progress {
+  height: 3px;
+  background: var(--border);
+}
+.cf-field-hint {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.cf-button[data-disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+}
+@media (prefers-reduced-motion: reduce) {
+  .cf-skeleton,
+  .cf-spin {
+    animation: none;
+  }
+  .cf-progress-indicator {
+    transition: none;
+  }
+}
+
+/* Safe Markdown presentation shared by public documents and editorial previews. */
+.cf-markdown {
+  font-size: 14px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.cf-markdown > * + * {
+  margin-top: 1em;
+}
+.cf-markdown :is(h1, h2, h3, h4) {
+  color: var(--foreground);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 1.8em;
+}
+.cf-markdown > :first-child {
+  margin-top: 0;
+}
+.cf-markdown h1 {
+  font-size: 1.65em;
+}
+.cf-markdown h2 {
+  font-size: 1.3em;
+}
+.cf-markdown h3 {
+  font-size: 1.1em;
+}
+.cf-markdown a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cf-markdown :is(ul, ol) {
+  padding-left: 1.5em;
+}
+.cf-markdown ul {
+  list-style: disc;
+}
+.cf-markdown ol {
+  list-style: decimal;
+}
+.cf-markdown li + li {
+  margin-top: 0.4em;
+}
+.cf-markdown blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1em;
+  color: var(--muted-foreground);
+}
+.cf-markdown pre {
+  white-space: pre-wrap;
+  background: var(--muted);
+  padding: 1em;
+  border-radius: var(--radius);
+}
+.cf-markdown code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+.cf-markdown table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.cf-markdown :is(td, th) {
+  border: 1px solid var(--border);
+  padding: 0.6em 0.9em;
+  text-align: start;
+}
+.cf-markdown hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 1.5em;
+}
+
+/* A solid action surface keeps controls readable over horizontally scrolled cells. */
+.cf-table .cf-table-actions {
+  --cf-action-background: var(--card);
+  width: 1%;
+  white-space: nowrap;
+  background: var(--cf-action-background);
+}
+.cf-table th.cf-table-actions {
+  --cf-action-background: var(--secondary);
+}
+.cf-table .cf-table-actions::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: 28px;
+  background: linear-gradient(
+    to left,
+    var(--cf-action-background),
+    transparent
+  );
+  pointer-events: none;
+}
+.cf-table tbody tr:hover .cf-table-actions {
+  --cf-action-background: var(--cf-table-hover);
+}

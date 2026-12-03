@@ -1,0 +1,29 @@
+diff --git a/dist/shared/nuxt-og-image.CS4ArVpM.mjs b/dist/shared/nuxt-og-image.CS4ArVpM.mjs
+index 5a750954976327a03bce3530e97bfd089b1bbf8d..21a7259ccd8c437c031918e4dfb56d8aa6e0acfe 100644
+--- a/dist/shared/nuxt-og-image.CS4ArVpM.mjs
++++ b/dist/shared/nuxt-og-image.CS4ArVpM.mjs
+@@ -1,7 +1,23 @@
+ import * as fs from 'node:fs';
+ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, rmSync } from 'node:fs';
+ import { readFile, mkdir, writeFile, readdir } from 'node:fs/promises';
+-import { findPackageJSON } from 'node:module';
++import * as __nodeModule from 'node:module';
++import { dirname as __pDirname, join as __pJoin } from 'node:path';
++// Bun 1.4 尚未实现 node:module 的 findPackageJSON（Node 22.14+ 才有）。
++// 等价实现：从 base 所在目录向上查找最近的 package.json。
++const findPackageJSON = typeof __nodeModule.findPackageJSON === 'function'
++  ? __nodeModule.findPackageJSON
++  : (specifier, base) => {
++      let cur = base ? fileURLToPath(new URL('.', base)) : process.cwd();
++      for (;;) {
++        const candidate = __pJoin(cur, 'package.json');
++        // Node 的 findPackageJSON 返回 package.json 的路径（不是解析后的对象）
++        if (existsSync(candidate)) return candidate;
++        const up = __pDirname(cur);
++        if (up === cur) return undefined;
++        cur = up;
++      }
++    };
+ import { pathToFileURL, fileURLToPath } from 'node:url';
+ import { resolvePath, useNuxt, getNuxtVersion, addTemplate, updateTemplates, directoryToURL, tryResolveModule, addTypeTemplate, defineNuxtModule, createResolver, addImports, hasNuxtModule, hasNuxtModuleCompatibility, getNuxtModuleVersion, addVitePlugin, addServerHandler, addServerImports, addPlugin, getLayerDirectories, addComponentsDir, addServerPlugin, getNitroVersion } from '@nuxt/kit';
+ import { defu } from 'defu';

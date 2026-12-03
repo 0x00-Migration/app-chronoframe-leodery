@@ -21,13 +21,17 @@
 
 **数据放在哪**：数据库、session 密钥、上传的照片全部在应用数据目录 `data/` 内。换机器时把整个目录带走即可。
 
-> 本地开发（非验收）才需要：`corepack enable` → `pnpm install --frozen-lockfile` → `pnpm dev`，访问 `http://localhost:3000`，存储路径填 `./data/storage`。
+> 本地开发（非验收）才需要：`bun install` → `bun run dev`，访问 `http://localhost:3000`，存储路径填 `./data/storage`。
+>
+> 命令行构建：在**仓库根**执行 `bunx nuxt build`。注意 `scripts/self-hosted.mjs` 里硬编码了 `apps/self-hosted`，扁平化后不可用；CI 走的 `acdev build` 是直接在仓库根跑 `nuxt build`，与本地产物等价。
 
-### 跑不起来先查这四条
+### 跑不起来先查这几条
 
 | 症状 | 大概率原因 | 怎么修 |
 |---|---|---|
 | 页面 500 / 数据库连接失败 | SQLite 驱动没换成 `bun:sqlite` | 检查 drizzle 适配器是否指向 `bun:sqlite` |
+| **重启后报 `table photos already exists`** | 迁移幂等判定读不到已执行记录，把迁移全量重跑 | 保持 `packages/database/src/connection.ts` 里的 `columnValue()`（`bun:sqlite` 的 `get()` 返回数组而不是对象），不要改回 `.timestamp` 直取 |
+| 上传成功但任务失败，日志卡在 `Extracting EXIF data using exiftool...` 后超时 | 产物里缺 exiftool 二进制 | 确认 `.output/server/node_modules/exiftool-vendored.*/bin/` 非空；Linux 分支还要求系统有 `perl` |
 | 上传后一直「处理中」 | sharp 原生模块缺 Linux 预编译件 | 确认 `sharp` 的 linux-x64 二进制随包 |
 | 刷新后照片丢失 | 照片写进了宿主机临时目录 | 存储路径改回应用数据目录 |
 | 地图空白 | 底图需要联网 | 属预期行为；验收按官方兜底只验「照片位置标记」 |
@@ -54,10 +58,25 @@
 | 原实现 | 目标形态 | 说明 |
 |---|---|---|
 | Node.js 22 + pnpm 10.34.6 + Nuxt | Bun 运行 Nuxt 产物 | 赛事要求：后端入口由 Bun 运行 |
-| drizzle + SQLite 驱动 | `bun:sqlite` 适配器 | 官方迁移要点指定的驱动替换 |
+| drizzle + better-sqlite3 | `bun:sqlite` 适配器 | 官方迁移要点指定的驱动替换 |
 | sharp（N-API 原生模块） | 带 Linux 预编译二进制 | 避免验收机现场编译 |
 | `./data/storage` | 应用数据目录 | 遵守「照片存应用数据目录」 |
 | MapLibre 底图 | 保留；离线只验位置标记 | 官方明确给出的网络兜底路径 |
+| `apps/self-hosted/` 子目录 | 扁平化到仓库根 | acdev 只在仓库根执行 `nuxt build`，而服务端代码用 `~~/server/...`（以 rootDir 为基准）；保留子目录会导致别名解析失败 |
+| exiftool 走系统安装 | 二进制随产物分发 | 上游 Docker 用 `apk add exiftool` + `EXIFTOOL_PATH`，但 Dopame OS 环境不保证有 exiftool。改为把平台二进制包复制进产物 |
+
+### 3.1 迁移中实际踩到并修复的问题
+
+这几处不是配置调整，是换运行时后必然暴露的行为差异，都已在本机实测修复：
+
+| 问题 | 根因 | 修法 |
+|---|---|---|
+| **重启后 `table photos already exists` 崩溃** | drizzle 的 `db.get()` 在 better-sqlite3 下按字段名返回对象，`bun:sqlite` 下返回**列位置数组**。迁移判定读 `row.timestamp` 得到 `undefined` → 误判成「一条迁移都没跑过」→ 从头重跑建表 | `packages/database/src/connection.ts` 加 `columnValue()`，两种形态都兼容。空库首启正常、一重启就崩，属于必须修的死锁级问题 |
+| **`Cannot find package 'uncrypto'`** | h3 是外部模块，它内部的 `import 'uncrypto'` 不经过打包器，`nitro.externals.inline` 管不到。Nitro 的文件追踪按 `node` 条件只复制了 `crypto.node.mjs`，Bun 却按 exports 里的 `bun` 条件去找 `crypto.web.mjs` | 构建后把 `uncrypto` 整包补进产物 |
+| **EXIF 阶段卡 15 秒超时、任务失败** | `exiftool-vendored` 把真正的二进制放在 **optionalDependencies**（`.exe` / `.pl`），Nitro 的动态 `require` 追踪不到，产物里 `bin/` 是空的，运行时转去联网下载 | 显式声明两个平台包为依赖，构建后按平台整包复制进产物；`.pl` 分支需系统有 perl |
+| Windows 构建 `EPERM: symlink` | Bun 的 `node_modules` 用符号链接，`fs.cp` 默认尝试建链接，Windows 无权限 | 复制时加 `dereference: true`（CI 为 Linux，本机问题不影响产物） |
+
+> 这些坑的共同点是：**bun 的依赖解析条件与 Nitro 的追踪条件不一致**。只把 `NITRO_PRESET` 设成 `node-server` 并不够，产物里的 `node_modules` 必须能被 Bun 按它自己的条件解析到。
 
 ---
 
@@ -102,6 +121,8 @@
 ## 五、已知限制
 
 - 地图底图需要联网；离线环境按官方规则只验「照片位置标记」。
+- 反向地理编码（把 GPS 坐标转成城市名）需要访问 `nominatim.openstreetmap.org`。离线时这一步失败，但**不影响照片入库、缩略图与 GPS 经纬度**，只是 `city` / `locationName` 为空。
+- Linux 下 exiftool 使用 `exiftool-vendored.pl`，该分支依赖系统提供 `perl`。若目标环境没有 perl，EXIF 读取会失败；此时可在 PATH 中放入系统 exiftool 作为兜底（上游 Docker 即用 `apk add exiftool` 的方式）。
 - Live Photo 需要图片与 MOV 同名配对，非核心验收项。
 - 本迁移版规划仅启用本地存储；S3 / OpenList 未接入（不影响核心功能）。
 

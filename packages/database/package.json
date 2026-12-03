@@ -1,0 +1,34 @@
+{
+  "name": "@chronoframe/database",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./repositories": "./src/repositories.ts",
+    "./dto": "./src/dto.ts",
+    "./album-membership": "./src/album-membership.ts",
+    "./album-photos-add": "./src/album-photos-add.ts",
+    "./album-slugs": "./src/album-slugs.ts",
+    "./cloud-media": "./src/cloud-media.ts",
+    "./cloud-execution": "./src/cloud-execution.ts",
+    "./cloud-resources": "./src/cloud-resources.ts",
+    "./cloud-album-slugs": "./src/cloud-album-slugs.ts"
+  },
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@chronoframe/contracts": "workspace:*",
+    "@chronoframe/core": "workspace:*",
+    "@chronoframe/jobs": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "transliteration": "2.6.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^5.9.3"
+  }
+}
