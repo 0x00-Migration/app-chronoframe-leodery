@@ -18,7 +18,9 @@ env:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 冷启动实测：bun install ≈ 3.5 分钟，nuxt build ≈ 3.5 分钟（本机带缓存），
+    # CI 无缓存且 @nuxt/fonts 需联网取字体，留足余量避免误判失败。
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
